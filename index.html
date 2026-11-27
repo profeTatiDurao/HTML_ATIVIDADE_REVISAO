@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Tech - HTML, CSS e JavaScript</title>
+
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(16, 23, 41, 0.85);
+            --question-bg: rgba(23, 33, 59, 0.7);
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #00ff88;
+            --neon-red: #ff3366;
+            --neon-yellow: #ffcc00;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at top center, rgba(188, 19, 254, 0.15), transparent 60%);
+            background-size: 35px 35px, 35px 35px, 100% 100%;
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 35px;
+            max-width: 740px;
+            margin: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.12), inset 0 0 20px rgba(188, 19, 254, 0.08);
+            animation: fadeInDown 0.7s ease-out;
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 2rem;
+            text-align: center;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .subtitulo {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Barra de Progresso Fixa no Topo */
+        .progress-wrapper {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: rgba(9, 13, 22, 0.9);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            margin-bottom: 28px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            margin-bottom: 6px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 0 10px var(--neon-cyan);
+            border-radius: 99px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cartões de Perguntas */
+        .pergunta {
+            text-align: left;
+            margin-bottom: 22px;
+            padding: 18px 20px;
+            border-left: 4px solid var(--neon-cyan);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: var(--question-bg);
+            border-radius: 10px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.3s ease;
+        }
+
+        .pergunta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 243, 255, 0.1);
+            border-left-color: var(--neon-purple);
+        }
+
+        .pergunta p.titulo-questao {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin: 0 0 14px 0;
+            color: #ffffff;
+        }
+
+        /* Opções Interativas */
+        .pergunta label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pergunta label:hover {
+            background: rgba(0, 243, 255, 0.08);
+            border-color: rgba(0, 243, 255, 0.5);
+            transform: translateX(5px);
+        }
+
+        .pergunta label:has(input:checked) {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        input[type="radio"] {
+            accent-color: var(--neon-cyan);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        code {
+            color: var(--neon-cyan);
+            background-color: rgba(9, 13, 22, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92em;
+        }
+
+        /* Botões */
+        .botoes-acao {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .btn-enviar {
+            background: linear-gradient(135deg, var(--neon-cyan), #0099ff);
+            color: #050811;
+            border: none;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .btn-enviar:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.75);
+        }
+
+        .btn-limpar {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .btn-limpar:hover {
+            color: #ffffff;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Resultados e Feedbacks */
+        #resultado {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.35rem;
+            margin-top: 28px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+        }
+
+        #linkRespostas {
+            text-align: center;
+            margin-top: 15px;
+            word-break: break-all;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            background: rgba(9, 13, 22, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        #linkRespostas a {
+            color: var(--neon-cyan);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        #linkRespostas a:hover {
+            text-decoration: underline;
+        }
+
+        .feedback {
+            margin: 12px 0 0 0;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            animation: slideIn 0.35s ease-out;
+        }
+
+        .correto {
+            color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+        }
+
+        .errado {
+            color: var(--neon-red);
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid rgba(255, 51, 102, 0.35);
+        }
+
+        .neutro {
+            color: var(--neon-yellow);
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid rgba(255, 204, 0, 0.35);
+        }
+
+        /* Estados de animação dos cards após correção */
+        .card-acerto {
+            border-left-color: var(--neon-green) !important;
+            animation: pulseGreen 0.6s ease;
+        }
+
+        .card-erro {
+            border-left-color: var(--neon-red) !important;
+            animation: shake 0.4s ease;
+        }
+
+        .card-neutro {
+            border-left-color: var(--neon-yellow) !important;
+        }
+
+        /* Keyframes */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        @media (max-width: 720px) {
+            .container {
+                padding: 20px 15px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Quiz • Desenvolvimento Web</h1>
+
+        <p class="subtitulo">
+            Teste seus conhecimentos em HTML, CSS e JavaScript nas 20 questões abaixo.
+        </p>
+
+        <!-- Barra de Progresso Interativa -->
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span>PROGRESSO DO TESTE</span>
+                <span id="progressText">0 / 20 respondidas (0%)</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <form id="quizForm">
+
+            <!-- Questão 1 -->
+            <div class="pergunta" id="q1box">
+                <p class="titulo-questao">1) O HTML é usado principalmente para:</p>
+                <label><input type="radio" name="q1" value="a"> Estilizar páginas</label>
+                <label><input type="radio" name="q1" value="b"> Criar a estrutura de páginas web</label>
+                <label><input type="radio" name="q1" value="c"> Fazer cálculos matemáticos</label>
+                <label><input type="radio" name="q1" value="d"> Criar animações</label>
+            </div>
+
+            <!-- Questão 2 -->
+            <div class="pergunta" id="q2box">
+                <p class="titulo-questao">2) Qual tag é usada para criar um título principal?</p>
+                <label><input type="radio" name="q2" value="a"> <code>&lt;p&gt;</code></label>
+                <label><input type="radio" name="q2" value="b"> <code>&lt;div&gt;</code></label>
+                <label><input type="radio" name="q2" value="c"> <code>&lt;h1&gt;</code></label>
+                <label><input type="radio" name="q2" value="d"> <code>&lt;span&gt;</code></label>
+            </div>
+
+            <!-- Questão 3 -->
+            <div class="pergunta" id="q3box">
+                <p class="titulo-questao">3) A tag <code>&lt;a&gt;</code> serve para:</p>
+                <label><input type="radio" name="q3" value="a"> Inserir imagem</label>
+                <label><input type="radio" name="q3" value="b"> Criar link</label>
+                <label><input type="radio" name="q3" value="c"> Criar parágrafo</label>
+                <label><input type="radio" name="q3" value="d"> Criar tabela</label>
+            </div>
+
+            <!-- Questão 4 -->
+            <div class="pergunta" id="q4box">
+                <p class="titulo-questao">4) A tag <code>&lt;img&gt;</code> é usada para:</p>
+                <label><input type="radio" name="q4" value="a"> Criar botão</label>
+                <label><input type="radio" name="q4" value="b"> Inserir imagem</label>
+                <label><input type="radio" name="q4" value="c"> Criar título</label>
+                <label><input type="radio" name="q4" value="d"> Criar lista</label>
+            </div>
+
+            <!-- Questão 5 -->
+            <div class="pergunta" id="q5box">
+                <p class="titulo-questao">5) O CSS é responsável por:</p>
+                <label><input type="radio" name="q5" value="a"> Criar a estrutura</label>
+                <label><input type="radio" name="q5" value="b"> Estilizar a página</label>
+                <label><input type="radio" name="q5" value="c"> Declarar variáveis</label>
+                <label><input type="radio" name="q5" value="d"> Criar funções</label>
+            </div>
+
+            <!-- Questão 6 -->
+            <div class="pergunta" id="q6box">
+                <p class="titulo-questao">6) O seletor <code>.classe</code> é usado para:</p>
+                <label><input type="radio" name="q6" value="a"> Selecionar vários elementos</label>
+                <label><input type="radio" name="q6" value="b"> Selecionar apenas um elemento único</label>
+                <label><input type="radio" name="q6" value="c"> Criar função</label>
+                <label><input type="radio" name="q6" value="d"> Criar variável</label>
+            </div>
+
+            <!-- Questão 7 -->
+            <div class="pergunta" id="q7box">
+                <p class="titulo-questao">7) O seletor <code>#id</code> deve ser usado para:</p>
+                <label><input type="radio" name="q7" value="a"> Elementos repetidos</label>
+                <label><input type="radio" name="q7" value="b"> Elementos únicos</label>
+                <label><input type="radio" name="q7" value="c"> Criar loops</label>
+                <label><input type="radio" name="q7" value="d"> Criar arrays</label>
+            </div>
+
+            <!-- Questão 8 -->
+            <div class="pergunta" id="q8box">
+                <p class="titulo-questao">8) No Box Model, a margem externa é chamada de:</p>
+                <label><input type="radio" name="q8" value="a"> <code>padding</code></label>
+                <label><input type="radio" name="q8" value="b"> <code>border</code></label>
+                <label><input type="radio" name="q8" value="c"> <code>margin</code></label>
+                <label><input type="radio" name="q8" value="d"> <code>content</code></label>
+            </div>
+
+            <!-- Questão 9 -->
+            <div class="pergunta" id="q9box">
+                <p class="titulo-questao">9) Qual propriedade ativa o Flexbox?</p>
+                <label><input type="radio" name="q9" value="a"> <code>position: flex</code></label>
+                <label><input type="radio" name="q9" value="b"> <code>display: flex</code></label>
+                <label><input type="radio" name="q9" value="c"> <code>flex: true</code></label>
+                <label><input type="radio" name="q9" value="d"> <code>align: flex</code></label>
+            </div>
+
+            <!-- Questão 10 -->
+            <div class="pergunta" id="q10box">
+                <p class="titulo-questao">10) Uma variável string é representada por:</p>
+                <label><input type="radio" name="q10" value="a"> <code>let idade = 15;</code></label>
+                <label><input type="radio" name="q10" value="b"> <code>let ativo = true;</code></label>
+                <label><input type="radio" name="q10" value="c"> <code>let nome = "Ana";</code></label>
+                <label><input type="radio" name="q10" value="d"> <code>let lista = [];</code></label>
+            </div>
+
+            <!-- Questão 11 -->
+            <div class="pergunta" id="q11box">
+                <p class="titulo-questao">11) O tipo boolean representa:</p>
+                <label><input type="radio" name="q11" value="a"> Texto</label>
+                <label><input type="radio" name="q11" value="b"> Número</label>
+                <label><input type="radio" name="q11" value="c"> Verdadeiro ou falso</label>
+                <label><input type="radio" name="q11" value="d"> Lista de valores</label>
+            </div>
+
+            <!-- Questão 12 -->
+            <div class="pergunta" id="q12box">
+                <p class="titulo-questao">12) O operador <code>+</code> pode ser usado para:</p>
+                <label><input type="radio" name="q12" value="a"> Comparar valores</label>
+                <label><input type="radio" name="q12" value="b"> Somar números</label>
+                <label><input type="radio" name="q12" value="c"> Repetir código</label>
+                <label><input type="radio" name="q12" value="d"> Criar função</label>
+            </div>
+
+            <!-- Questão 13 -->
+            <div class="pergunta" id="q13box">
+                <p class="titulo-questao">13) O operador <code>===</code> serve para:</p>
+                <label><input type="radio" name="q13" value="a"> Somar valores</label>
+                <label><input type="radio" name="q13" value="b"> Comparar valor e tipo</label>
+                <label><input type="radio" name="q13" value="c"> Criar variável</label>
+                <label><input type="radio" name="q13" value="d"> Dividir números</label>
+            </div>
+
+            <!-- Questão 14 -->
+            <div class="pergunta" id="q14box">
+                <p class="titulo-questao">14) Uma função em JavaScript é:</p>
+                <label><input type="radio" name="q14" value="a"> Uma variável especial</label>
+                <label><input type="radio" name="q14" value="b"> Um bloco de código reutilizável</label>
+                <label><input type="radio" name="q14" value="c"> Um tipo de CSS</label>
+                <label><input type="radio" name="q14" value="d"> Um seletor</label>
+            </div>
+
+            <!-- Questão 15 -->
+            <div class="pergunta" id="q15box">
+                <p class="titulo-questao">15) A estrutura <code>if/else</code> é usada para:</p>
+                <label><input type="radio" name="q15" value="a"> Repetição</label>
+                <label><input type="radio" name="q15" value="b"> Tomar decisões</label>
+                <label><input type="radio" name="q15" value="c"> Criar arrays</label>
+                <label><input type="radio" name="q15" value="d"> Estilizar texto</label>
+            </div>
+
+            <!-- Questão 16 -->
+            <div class="pergunta" id="q16box">
+                <p class="titulo-questao">16) O loop <code>for</code> é usado para:</p>
+                <label><input type="radio" name="q16" value="a"> Criar links</label>
+                <label><input type="radio" name="q16" value="b"> Repetir uma ação várias vezes</label>
+                <label><input type="radio" name="q16" value="c"> Estilizar página</label>
+                <label><input type="radio" name="q16" value="d"> Criar variável</label>
+            </div>
+
+            <!-- Questão 17 -->
+            <div class="pergunta" id="q17box">
+                <p class="titulo-questao">17) O loop <code>while</code> executa enquanto:</p>
+                <label><input type="radio" name="q17" value="a"> A condição for verdadeira</label>
+                <label><input type="radio" name="q17" value="b"> O número for maior que 10</label>
+                <label><input type="radio" name="q17" value="c"> O usuário clicar</label>
+                <label><input type="radio" name="q17" value="d"> O código terminar</label>
+            </div>
+
+            <!-- Questão 18 -->
+            <div class="pergunta" id="q18box">
+                <p class="titulo-questao">18) O método <code>map()</code> é usado para:</p>
+                <label><input type="radio" name="q18" value="a"> Repetir manualmente</label>
+                <label><input type="radio" name="q18" value="b"> Transformar cada item de um array</label>
+                <label><input type="radio" name="q18" value="c"> Criar variável</label>
+                <label><input type="radio" name="q18" value="d"> Criar condição</label>
+            </div>
+
+            <!-- Questão 19 -->
+            <div class="pergunta" id="q19box">
+                <p class="titulo-questao">19) O comando <code>console.log()</code> serve para:</p>
+                <label><input type="radio" name="q19" value="a"> Exibir mensagem no console</label>
+                <label><input type="radio" name="q19" value="b"> Criar alerta</label>
+                <label><input type="radio" name="q19" value="c"> Criar variável</label>
+                <label><input type="radio" name="q19" value="d"> Criar função</label>
+            </div>
+
+            <!-- Questão 20 -->
+            <div class="pergunta" id="q20box">
+                <p class="titulo-questao">20) O comando <code>alert()</code> serve para:</p>
+                <label><input type="radio" name="q20" value="a"> Mostrar mensagem na tela em forma de alerta</label>
+                <label><input type="radio" name="q20" value="b"> Criar variável</label>
+                <label><input type="radio" name="q20" value="c"> Estilizar página</label>
+                <label><input type="radio" name="q20" value="d"> Criar loop</label>
+            </div>
+
+            <div class="botoes-acao">
+                <button type="button" class="btn-enviar" onclick="corrigir()">Enviar Respostas</button>
+                <button type="button" class="btn-limpar" onclick="refazerQuiz()">Refazer Quiz</button>
+            </div>
+
+        </form>
+
+        <p id="resultado"></p>
+        <div id="linkRespostas"></div>
+
+    </div>
+
+    <script>
+        const respostasCorretas = {
+            q1: "b", q2: "c", q3: "b", q4: "b", q5: "b",
+            q6: "a", q7: "b", q8: "c", q9: "b", q10: "c",
+            q11: "c", q12: "b", q13: "b", q14: "b", q15: "b",
+            q16: "b", q17: "a", q18: "b", q19: "a", q20: "a"
+        };
+
+        const totalQuestoes = Object.keys(respostasCorretas).length;
+
+        // Atualiza a barra de progresso sempre que o usuário marca uma opção
+        document.getElementById("quizForm").addEventListener("change", atualizarProgresso);
+
+        function atualizarProgresso() {
+            const form = document.getElementById("quizForm");
+            let respondidas = 0;
+
+            for (const q in respostasCorretas) {
+                if (form.querySelector(`input[name="${q}"]:checked`)) {
+                    respondidas++;
+                }
+            }
+
+            const porcentagem = Math.round((respondidas / totalQuestoes) * 100);
+            document.getElementById("progressBar").style.width = porcentagem + "%";
+            document.getElementById("progressText").textContent = `${respondidas} / ${totalQuestoes} respondidas (${porcentagem}%)`;
+        }
+
+        function corrigir() {
+            let pontos = 0;
+            const form = document.getElementById("quizForm");
+            let params = [];
+
+            for (const q in respostasCorretas) {
+                const box = document.getElementById(q + "box");
+
+                // Limpa estados anteriores
+                const antigo = box.querySelector(".feedback");
+                if (antigo) antigo.remove();
+                box.classList.remove("card-acerto", "card-erro", "card-neutro");
+
+                // Força reflow para reiniciar animação caso clique novamente
+                void box.offsetWidth;
+
+                const marcado = form.querySelector(`input[name="${q}"]:checked`);
+                const respostaAluno = marcado ? marcado.value : "nao_respondeu";
+                const acertou = respostaAluno === respostasCorretas[q];
+
+                if (acertou) {
+                    pontos++;
+                }
+
+                params.push(`${q}=${respostaAluno}`);
+                params.push(`${q}_status=${acertou ? "correto" : (respostaAluno === "nao_respondeu" ? "nao_respondeu" : "errado")}`);
+
+                const feedback = document.createElement("p");
+                feedback.classList.add("feedback");
+
+                if (respostaAluno === "nao_respondeu") {
+                    feedback.textContent = "⚠️ Você não assinalou esta questão.";
+                    feedback.classList.add("neutro");
+                    box.classList.add("card-neutro");
+                } else if (acertou) {
+                    feedback.textContent = "✅ Correto!";
+                    feedback.classList.add("correto");
+                    box.classList.add("card-acerto");
+                } else {
+                    const inputCorreto = box.querySelector(`input[value="${respostasCorretas[q]}"]`);
+                    const respostaCorretaTexto = inputCorreto ? inputCorreto.parentElement.textContent.trim() : "";
+
+                    feedback.textContent = `❌ Errado. A resposta correta é: ${respostaCorretaTexto}`;
+                    feedback.classList.add("errado");
+                    box.classList.add("card-erro");
+                }
+
+                box.appendChild(feedback);
+            }
+
+            // Animação da contagem de pontos
+            animarPontuacao(pontos, totalQuestoes);
+
+            params.push(`pontos=${pontos}`);
+            params.push(`total=${totalQuestoes}`);
+
+            const urlBase = window.location.origin + window.location.pathname;
+            const link = urlBase + "?" + params.join("&");
+
+            const linkBox = document.getElementById("linkRespostas");
+            linkBox.style.display = "block";
+            linkBox.innerHTML = `🔗 Link com respostas e status:<br><a href="${link}" target="_blank">${link}</a>`;
+        }
+
+        function animarPontuacao(pontosFinais, total) {
+            const resultadoEl = document.getElementById("resultado");
+            let atual = 0;
+
+            if (pontosFinais === 0) {
+                resultadoEl.textContent = `Você acertou 0 de ${total} questões.`;
+                return;
+            }
+
+            const intervalo = setInterval(() => {
+                atual++;
+                resultadoEl.textContent = `Você acertou ${atual} de ${total} questões.`;
+                if (atual >= pontosFinais) {
+                    clearInterval(intervalo);
+                }
+            }, 40);
+        }
+
+        function refazerQuiz() {
+            const form = document.getElementById("quizForm");
+            form.reset();
+
+            for (const q in respostasCorretas) {
+                const box = document.getElementById(q + "box");
+                const antigo = box.querySelector(".feedback");
+                if (antigo) antigo.remove();
+                box.classList.remove("card-acerto", "card-erro", "card-neutro");
+            }
+
+            document.getElementById("resultado").textContent = "";
+            const linkBox = document.getElementById("linkRespostas");
+            linkBox.innerHTML = "";
+            linkBox.style.display = "none";
+
+            atualizarProgresso();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+
+</body>
+
+</html>
